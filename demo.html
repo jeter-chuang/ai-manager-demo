@@ -1100,12 +1100,15 @@
       }
     });
 
-    function getDefaultDemoData() {
+    // 範例資料的日期一律以 baseDate（預設為今天）推算，讓甘特圖與到期提醒隨時有內容
+    function getDefaultDemoData(baseDate = getTodayLocal()) {
+      const day = offset => formatDateYMD(addDays(baseDate, offset));
       return {
+        seedDate: day(0),
         projects: [
-          { ID: 'P01', Name: '學業與期末專案', Stage: '進行中', Deadline: '2026-12-25', Budget: 2500 },
-          { ID: 'P02', Name: '工作與副業營運', Stage: '進行中', Deadline: '2026-12-31', Budget: 8000 },
-          { ID: 'P03', Name: '個人生活與健康', Stage: '例行', Deadline: '2026-12-31', Budget: 6000 }
+          { ID: 'P01', Name: '學業與期末專案', Stage: '進行中', Deadline: day(8), Budget: 2500 },
+          { ID: 'P02', Name: '工作與副業營運', Stage: '進行中', Deadline: day(14), Budget: 8000 },
+          { ID: 'P03', Name: '個人生活與健康', Stage: '例行', Deadline: day(14), Budget: 6000 }
         ],
         tasks: [
           {
@@ -1113,10 +1116,10 @@
             Project: '學業與期末專案',
             Title: '完成 AI 管家期末簡報與 Demo 彩排',
             Status: 'PROCESSING',
-            Start_Date: '2026-12-16',
-            Deadline: '2026-12-18',
+            Start_Date: day(-1),
+            Deadline: day(1),
             Priority: '高',
-            Scheduled_Slot: '2026-12-17 19:00',
+            Scheduled_Slot: `${day(0)} 19:00`,
             Remind_Min: 30,
             Notes: '確認現場投影與備用截圖'
           },
@@ -1125,8 +1128,8 @@
             Project: '學業與期末專案',
             Title: '繳交跨領域課程模組反思報告',
             Status: 'TO-DO',
-            Start_Date: '2026-12-17',
-            Deadline: '2026-12-18',
+            Start_Date: day(0),
+            Deadline: day(1),
             Priority: '高',
             Scheduled_Slot: '未排程',
             Remind_Min: 15,
@@ -1137,10 +1140,10 @@
             Project: '工作與副業營運',
             Title: '整理本週實習銷售報表與數據核對',
             Status: 'UNDER REVIEW',
-            Start_Date: '2026-12-15',
-            Deadline: '2026-12-17',
+            Start_Date: day(-2),
+            Deadline: day(0),
             Priority: '高',
-            Scheduled_Slot: '2026-12-17 14:00',
+            Scheduled_Slot: `${day(0)} 14:00`,
             Remind_Min: 15,
             Notes: ''
           },
@@ -1149,8 +1152,8 @@
             Project: '工作與副業營運',
             Title: '網拍新品上架與包貨出貨',
             Status: 'PROCESSING',
-            Start_Date: '2026-12-16',
-            Deadline: '2026-12-20',
+            Start_Date: day(-1),
+            Deadline: day(3),
             Priority: '中',
             Scheduled_Slot: '未排程',
             Remind_Min: '',
@@ -1161,10 +1164,10 @@
             Project: '個人生活與健康',
             Title: '本週重訓與 10K 練跑計畫',
             Status: 'DONE',
-            Start_Date: '2026-12-14',
-            Deadline: '2026-12-16',
+            Start_Date: day(-3),
+            Deadline: day(-1),
             Priority: '中',
-            Scheduled_Slot: '2026-12-16 20:00',
+            Scheduled_Slot: `${day(-1)} 20:00`,
             Remind_Min: '',
             Notes: ''
           },
@@ -1173,8 +1176,8 @@
             Project: '個人生活與健康',
             Title: '預約週末咖啡廳與整理年度書單',
             Status: 'TO-DO',
-            Start_Date: '2026-12-18',
-            Deadline: '2026-12-22',
+            Start_Date: day(1),
+            Deadline: day(5),
             Priority: '低',
             Scheduled_Slot: '未排程',
             Remind_Min: '',
@@ -1182,15 +1185,28 @@
           }
         ],
         expenses: [
-          { ID: 'E01', Date: '2026-12-10', Type: '收入', Platform: '公司轉帳', Item: '12 月實習薪資入帳', Amount: 18000, Project: '工作與副業營運' },
-          { ID: 'E02', Date: '2026-12-14', Type: '支出', Platform: 'Google Play', Item: 'Google AI Pro 訂閱', Amount: 180, Project: '學業與期末專案' },
-          { ID: 'E03', Date: '2026-12-15', Type: '支出', Platform: '蝦皮購物', Item: '簡報翻頁筆與列印費', Amount: 450, Project: '學業與期末專案' },
-          { ID: 'E04', Date: '2026-12-15', Type: '支出', Platform: '蝦皮賣家中心', Item: '包裝耗材與廣告儲值', Amount: 2400, Project: '工作與副業營運' },
-          { ID: 'E05', Date: '2026-12-16', Type: '支出', Platform: '麥當勞 APP', Item: '午餐餐點', Amount: 205, Project: '個人生活與健康' },
-          { ID: 'E06', Date: '2026-12-16', Type: '支出', Platform: '誠品書店', Item: '年度閱讀書單購書', Amount: 420, Project: '個人生活與健康' },
-          { ID: 'E07', Date: '2026-12-17', Type: '支出', Platform: '7-ELEVEN', Item: '美式咖啡與點心', Amount: 115, Project: '個人生活與健康' }
+          { ID: 'E01', Date: day(-7), Type: '收入', Platform: '公司轉帳', Item: `${addDays(baseDate, -7).getMonth() + 1} 月實習薪資入帳`, Amount: 18000, Project: '工作與副業營運' },
+          { ID: 'E02', Date: day(-3), Type: '支出', Platform: 'Google Play', Item: 'Google AI Pro 訂閱', Amount: 180, Project: '學業與期末專案' },
+          { ID: 'E03', Date: day(-2), Type: '支出', Platform: '蝦皮購物', Item: '簡報翻頁筆與列印費', Amount: 450, Project: '學業與期末專案' },
+          { ID: 'E04', Date: day(-2), Type: '支出', Platform: '蝦皮賣家中心', Item: '包裝耗材與廣告儲值', Amount: 2400, Project: '工作與副業營運' },
+          { ID: 'E05', Date: day(-1), Type: '支出', Platform: '麥當勞 APP', Item: '午餐餐點', Amount: 205, Project: '個人生活與健康' },
+          { ID: 'E06', Date: day(-1), Type: '支出', Platform: '誠品書店', Item: '年度閱讀書單購書', Amount: 420, Project: '個人生活與健康' },
+          { ID: 'E07', Date: day(0), Type: '支出', Platform: '7-ELEVEN', Item: '美式咖啡與點心', Amount: 115, Project: '個人生活與健康' }
         ]
       };
+    }
+
+    // 舊版範例資料的日期固定以這天為基準，且未記錄 seedDate
+    const LEGACY_SEED_DATE = '2026-12-17';
+
+    // 訪客沒改過、但不是今天產生的範例資料，需要重新產生；改過的資料一律保留
+    function isStaleUntouchedDemo(data) {
+      const seedDate = data.seedDate || LEGACY_SEED_DATE;
+      if (seedDate === formatDateYMD(getTodayLocal())) return false;
+      const original = getDefaultDemoData(parseDate(seedDate));
+      return ['projects', 'tasks', 'expenses'].every(
+        key => JSON.stringify(data[key]) === JSON.stringify(original[key])
+      );
     }
 
     let memoryFallbackStore = null;
@@ -1201,8 +1217,8 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.tasks) && Array.isArray(parsed.expenses)) {
-            memoryFallbackStore = parsed;
-            return parsed;
+            memoryFallbackStore = isStaleUntouchedDemo(parsed) ? null : parsed;
+            if (memoryFallbackStore) return memoryFallbackStore;
           }
         }
       } catch (e) {
